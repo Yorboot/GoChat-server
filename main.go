@@ -1,10 +1,12 @@
 package main
 
 import (
+	"Go-chat-server/database"
+	"Go-chat-server/helpers"
+	"database/sql"
 	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 )
@@ -12,6 +14,7 @@ import (
 func main() {
 	http.HandleFunc("/", getRoot)
 	err := http.ListenAndServe(":8080", nil)
+	fmt.Print("server up and running and listening on port 8080\n")
 	if errors.Is(err, http.ErrServerClosed) {
 		fmt.Println("Server closed.")
 	} else if err != nil {
@@ -20,12 +23,16 @@ func main() {
 	}
 }
 func getRoot(w http.ResponseWriter, r *http.Request) {
-	body, err := ioutil.ReadAll(r.Body)
-	if err != nil {
-		fmt.Printf("Error reading body: %s\n\n", err.Error())
-	}
-	fmt.Printf("%s: got / request. body:\n%s\n", body)
-	_, err = fmt.Fprint(w, "got the request")
+	db := database.ConnectDb()
+	defer func(db *sql.DB) {
+		err := db.Close()
+		if err != nil {
+
+		}
+	}(db)
+	messageInfo := helpers.RequestBodyToJson(r)
+
+	_, err := fmt.Fprint(w, "got the request")
 	if err != nil {
 		return
 	}
@@ -33,4 +40,5 @@ func getRoot(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+	database.InsertMessage(db, messageInfo.Content, messageInfo.UserId)
 }
