@@ -6,7 +6,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 )
@@ -31,14 +30,6 @@ func getRoot(w http.ResponseWriter, r *http.Request) {
 		}
 	}(db)
 	messageInfo := helpers.RequestBodyToJson(r)
-
-	_, err := fmt.Fprint(w, "got the request")
-	if err != nil {
-		return
-	}
-	_, err = io.WriteString(w, " hello \n")
-	if err != nil {
-		return
-	}
 	database.InsertMessage(db, messageInfo.Content, messageInfo.UserId)
+	w.WriteHeader(http.StatusOK)
 }
